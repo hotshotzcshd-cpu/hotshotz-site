@@ -1493,7 +1493,7 @@
       { day: 'Wednesday', stops: [ LOWES() ] },
       { day: 'Thursday',  stops: [ LOWES() ] },
       { day: 'Friday',    stops: [ LOWES() ] },
-      { day: 'Saturday',  stops: [ { spot: 'Vulture Peak Brewing Company', address: '120 N Washington St, Wickenburg, AZ', hours: '2:30 PM – 8:00 PM', note: '' } ] }
+      { day: 'Saturday',  stops: [ (function () { var s = LOWES('9:00 AM – 1:30 PM'); s.note = 'At the Garden Center'; return s; })(), { spot: 'Vulture Peak Brewing Company', address: '120 N Washington St, Wickenburg, AZ', hours: '2:30 PM – 8:00 PM', note: '' } ] }
     ],
     '2026-12-07': [
       { day: 'Monday',    stops: [ LOWES(), { spot: 'ALA West Foothills Boys Basketball', address: '17608 W Olive Ave, Waddell, AZ 85355', hours: '5:00 PM – 8:00 PM', note: 'Home game – Chicago dogs courtside!' } ] },
