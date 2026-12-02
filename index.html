@@ -1518,7 +1518,7 @@
     '2026-11-30': [
       { day: 'Monday',    stops: [ LOWES() ] },
       { day: 'Tuesday',   stops: [ LOWES() ] },
-      { day: 'Wednesday', stops: [ LOWES() ] },
+      { day: 'Wednesday', closed: true, note: 'Grounded by weather. Back tomorrow!' },
       { day: 'Thursday',  stops: [ LOWES() ] },
       { day: 'Friday',    stops: [ LOWES() ] },
       { day: 'Saturday',  stops: [ LOWES('9:00 AM – 1:30 PM'), { spot: 'Vulture Peak Brewing Company', address: '120 N Washington St, Wickenburg, AZ', hours: '2:30 PM – 8:00 PM', note: '' } ] }
@@ -1568,7 +1568,7 @@
     grid.innerHTML = SCHEDULE.map(function (s, i) {
       var isToday = i === todayIdx;
       var body = s.closed
-        ? '<div class="stop"><span class="loc">Closed</span></div>'
+        ? '<div class="stop"><span class="loc">Closed</span>' + (s.note ? '<span class="note">' + esc(s.note) + '</span>' : '') + '</div>'
         : s.stops.map(function (t) {
             var addr = t.address
               ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.address) + '" target="_blank" rel="noopener noreferrer">' + esc(t.address) + '</a>'
@@ -1618,7 +1618,7 @@
         when.textContent = '';
       }
     } else if (SCHEDULE[todayIdx].closed) {
-      showNext('Closed today. ', todayIdx + 1);
+      showNext('Closed today' + (SCHEDULE[todayIdx].note ? ' (' + SCHEDULE[todayIdx].note.replace(/[.!]+\s.*$/, '').replace(/[.!]+$/, '') + ')' : '') + '. ', todayIdx + 1);
     } else {
       var t = SCHEDULE[todayIdx];
       where.textContent = t.day + ': ' + t.spot;
