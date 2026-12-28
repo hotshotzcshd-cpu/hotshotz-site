@@ -1846,6 +1846,15 @@
       { day: 'Wednesday', stops: [ LOWES() ] },
       { day: 'Thursday',  stops: [ LOWES() ] },
       { day: 'Friday',    closed: true, note: 'Closed for New Year\'s Day. Happy New Year!' },
+      { day: 'Saturday',  stops: [ LOWES() ] },
+      { day: 'Sunday',    stops: [ { spot: 'All Aboard Kids Day at Maricopa Live Steamers', address: '22822 N 43rd Ave, Glendale, AZ', hours: '11:00 AM – 3:00 PM', note: 'Maricopa Live Steamers Railroad Club' } ] }
+    ],
+    '2027-01-04': [
+      { day: 'Monday',    stops: [ LOWES() ] },
+      { day: 'Tuesday',   stops: [ LOWES() ] },
+      { day: 'Wednesday', stops: [ LOWES() ] },
+      { day: 'Thursday',  stops: [ LOWES() ] },
+      { day: 'Friday',    stops: [ LOWES() ] },
       { day: 'Saturday',  stops: [ LOWES() ] }
     ]
   };
@@ -1853,6 +1862,13 @@
     var t = new Date(); t = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1); // tomorrow, so Sunday rolls to the coming week
     var keys = Object.keys(WEEKS).sort(), pick = keys[0];
     keys.forEach(function (k) { var p = k.split('-'); if (new Date(+p[0], +p[1] - 1, +p[2]) <= t) pick = k; });
+    // On a Sunday with a booked stop (a 7th 'Sunday' entry), keep showing the week that ends today
+    var d0 = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1);
+    if (d0.getDay() === 0) {
+      var m = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() - 6);
+      var mk = m.getFullYear() + '-' + ('0' + (m.getMonth() + 1)).slice(-2) + '-' + ('0' + m.getDate()).slice(-2);
+      if (WEEKS[mk] && WEEKS[mk].length > 6) pick = mk;
+    }
     return pick;
   })();
   var SCHEDULE = WEEKS[WEEK_OF];
@@ -1898,11 +1914,12 @@
               '<span class="hours">' + esc(t.hours) + '</span>' +
             '</div>';
           }).join('');
-      return '<article class="day-card' + (isToday ? ' is-today' : '') + '">' +
+      return '<article class="day-card' + (isToday ? ' is-today' : '') + '"' + (i === 6 ? ' style="grid-column: 1 / -1"' : '') + '>' +
         (isToday ? '<span class="today-stamp">Today</span>' : '') +
         '<div class="day-top"><span class="day-name">' + esc(s.day.slice(0, 3)) + '</span><span class="day-date mono">' + fmt(dateFor(i)) + '</span></div>' +
         '<div class="day-body">' + body + '</div></article>';
     }).join('');
+    if (SCHEDULE.length > 6) document.getElementById('closed-bar').style.display = 'none';
 
     var where = document.getElementById('today-where');
     var when = document.getElementById('today-when');
@@ -1923,7 +1940,7 @@
         when.textContent = s.hours;
       }
     }
-    if (todayIdx === 6) {
+    if (todayIdx === 6 && SCHEDULE.length < 7) {
       document.getElementById('closed-bar').classList.add('is-today');
       where.textContent = 'Closed today. Check back soon for next week’s stops.';
       when.textContent = '';
